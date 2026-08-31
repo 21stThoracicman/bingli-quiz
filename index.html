@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>病理阶段考试 · 选择题刷题</title>
+<style>
+  :root{
+    --primary:#7c3aed; --primary-dark:#5b21b6; --primary-light:#f3e8ff;
+    --ok:#27ae60; --ok-light:#e8f8ef; --err:#e74c3c; --err-light:#fdecea;
+    --warn:#f39c12; --bg:#f5f3ff; --card:#ffffff; --text:#2d3748; --muted:#718096;
+    --border:#e2e8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;background:linear-gradient(160deg,#f3eeff 0%,#faf7ff 100%);color:var(--text);min-height:100vh}
+  .wrap{max-width:780px;margin:0 auto;padding:16px}
+  header{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:0 4px 14px rgba(124,58,237,.25)}
+  header h1{font-size:22px;letter-spacing:1px}
+  header p{font-size:13px;opacity:.9;margin-top:6px}
+  .back-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:5px 12px;font-size:13px;cursor:pointer;margin-bottom:10px}
+  .back-btn:hover{background:rgba(255,255,255,.3)}
+  .card{background:var(--card);border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:14px}
+  .home-title{font-size:18px;font-weight:700;margin-bottom:4px}
+  .home-sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .stat{flex:1;min-width:100px;background:var(--primary-light);border-radius:12px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--primary-dark)}
+  .stat span{font-size:12px;color:var(--muted)}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mode-btn{background:#fff;border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;text-align:left;transition:all .15s}
+  .mode-btn:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 4px 12px rgba(124,58,237,.15)}
+  .mode-btn b{font-size:15px;display:block;margin-bottom:4px;color:var(--primary-dark)}
+  .mode-btn span{font-size:12px;color:var(--muted)}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .progress{flex:1;height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:0 14px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#7c3aed);border-radius:99px;transition:width .3s}
+  .q-meta{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600}
+  .badge.zhen{background:#fef3c7;color:#92400e}
+  .badge.lian{background:#e0f2fe;color:#075985}
+  .badge.type{background:#ede9fe;color:#5b21b6}
+  .stem{font-size:16px;line-height:1.8;margin-bottom:14px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{border:2px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .12s;font-size:15px;line-height:1.6;background:#fff}
+  .opt:hover{border-color:var(--primary);background:var(--primary-light)}
+  .opt .key{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#edf2f7;color:var(--primary-dark);align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-right:10px;flex-shrink:0;vertical-align:middle}
+  .opt.sel{border-color:var(--primary);background:var(--primary-light)}
+  .opt.sel .key{background:var(--primary);color:#fff}
+  .opt.ok{border-color:var(--ok);background:var(--ok-light)}
+  .opt.ok .key{background:var(--ok);color:#fff}
+  .opt.bad{border-color:var(--err);background:var(--err-light)}
+  .opt.bad .key{background:var(--err);color:#fff}
+  .opt.dim{opacity:.55}
+  .opt.disabled{pointer-events:none}
+  .sub-q{margin-top:14px;padding:14px;background:#f8fafc;border-radius:10px;border:1px solid var(--border)}
+  .sub-q .s-title{font-weight:700;margin-bottom:10px;font-size:14px;color:var(--primary-dark)}
+  .sub-q .opts{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .sub-q .opt{flex:1 1 120px;padding:10px;font-size:14px;text-align:center}
+  .sub-q .opt .key{margin-right:6px}
+  .submit-row{text-align:center;margin-top:16px}
+  .btn{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:12px 34px;font-size:15px;cursor:pointer;font-weight:600;transition:all .15s}
+  .btn:hover{background:var(--primary-dark);transform:translateY(-1px)}
+  .btn:disabled{background:#cbd5e0;cursor:not-allowed;transform:none}
+  .btn.green{background:var(--ok)}
+  .btn.green:hover{background:#1e8e4e}
+  .feedback{margin-top:14px;border-radius:10px;padding:14px 16px;display:none}
+  .feedback.show{display:block}
+  .feedback .head{font-weight:700;font-size:15px;margin-bottom:8px}
+  .feedback.ok{background:var(--ok-light);border:1px solid #a5d6b8}
+  .feedback.ok .head{color:var(--ok)}
+  .feedback.err{background:var(--err-light);border:1px solid #f2b8b2}
+  .feedback.err .head{color:var(--err)}
+  .feedback .analysis{font-size:14px;line-height:1.8;color:#374151}
+  .feedback .src{font-size:12px;color:var(--muted);margin-top:8px}
+  .next-row{text-align:center;margin-top:14px}
+  .result-hero{text-align:center;padding:8px 0 4px}
+  .score{font-size:52px;font-weight:800;color:var(--primary-dark)}
+  .score-label{font-size:14px;color:var(--muted);margin-bottom:6px}
+  .verdict{font-size:16px;font-weight:600;margin:6px 0 14px}
+  .detail-list{margin-top:10px}
+  .detail-item{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;line-height:1.7}
+  .detail-item:last-child{border-bottom:none}
+  .detail-item .tag{font-weight:700;margin-right:6px}
+  .tag.ok{color:var(--ok)} .tag.err{color:var(--err)}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 10px}
+  @media (max-width:560px){
+    .mode-grid{grid-template-columns:1fr}
+    .wrap{padding:10px}
+    .card{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div id="hdBar"></div>
+    <h1>🔬 病理阶段考试 · 选择题刷题</h1>
+    <p>依据《天天师兄 27 考研讲义·病理》阶段考试整理 · 51 题含详细解析</p>
+  </header>
+
+  <!-- 首页 -->
+  <div id="viewHome" class="card" style="display:none">
+    <div class="home-title">📚 选择练习模式</div>
+    <div class="home-sub">共 <b id="totalCnt">0</b> 题（阶段考试 <b id="examCnt">0</b> 题）</div>
+    <div class="stats">
+      <div class="stat"><b id="sDone">0</b><span>已做</span></div>
+      <div class="stat"><b id="sRate">--</b><span>正确率</span></div>
+      <div class="stat"><b id="sWrong">0</b><span>错题数</span></div>
+    </div>
+    <div class="mode-grid">
+      <div class="mode-btn" onclick="startMode('all')"><b>📖 全部题目</b><span>51 题按顺序刷</span></div>
+      <div class="mode-btn" onclick="startMode('wrong')"><b>❌ 错题重做</b><span>只刷还没答对的题</span></div>
+    </div>
+    <div class="submit-row">
+      <button class="btn" style="background:#64748b" onclick="resetAll()">🗑 清空做题记录</button>
+    </div>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="viewQuiz" class="card" style="display:none">
+    <div class="toolbar">
+      <button class="back-btn" onclick="quitQuiz()">← 返回</button>
+      <div class="progress"><i id="pBar" style="width:0%"></i></div>
+      <div style="font-size:13px;color:var(--muted);white-space:nowrap" id="qPos">0/0</div>
+    </div>
+    <div class="q-meta" id="qMeta"></div>
+    <div class="stem" id="qStem"></div>
+    <div id="qBody"></div>
+    <div class="submit-row" id="submitRow" style="display:none">
+      <button class="btn" id="submitBtn" onclick="submitMulti()">确认答案</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="next-row" id="nextRow" style="display:none">
+      <button class="btn green" id="nextBtn" onclick="nextQ()">下一题 →</button>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="viewResult" class="card" style="display:none">
+    <div class="result-hero">
+      <div class="score-label">本次得分</div>
+      <div class="score" id="rScore">0</div>
+      <div class="verdict" id="rVerdict"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="rTotal">0</b><span>题数</span></div>
+      <div class="stat"><b id="rRight">0</b><span>答对</span></div>
+      <div class="stat"><b id="rWrong">0</b><span>答错</span></div>
+    </div>
+    <div class="detail-list" id="rDetail"></div>
+    <div class="submit-row">
+      <button class="btn" onclick="startMode(currentMode)">🔁 再刷一遍</button>
+      <button class="btn" style="background:#64748b" onclick="showHome()">🏠 返回首页</button>
+    </div>
+  </div>
+
+  <div class="foot">错题与进度保存在本机浏览器中 · 讲义出处：D:\MDD\【病理】阶段考试（天天师兄27考研）</div>
+</div>
+
+<script>
+/* ================= 题库 =================
+   type: 'A' 单选 | 'X' 多选 | 'B' 配伍
+   answer: A型/X型为正确选项索引数组 */
+const QUESTIONS = [
+{id:'p1', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下肿瘤与化生有关的是',
+ options:['卵巢畸胎瘤','肾透明细胞癌','子宫内膜腺癌','肺鳞癌'], answer:[3],
+ analysis:'化生是分化成熟的细胞转变为另一种形态功能不同的细胞。肺鳞癌来源于支气管柱状上皮鳞状化生（吸烟、慢支炎致鳞化），与化生有关。卵巢畸胎瘤属生殖细胞肿瘤、肾透明细胞癌、子宫内膜腺癌均与化生无关。口诀：鳞化最常见，肺鳞癌吸烟多见。',
+ memo:'讲义·适应和损伤（化生）'},
+{id:'p2', type:'A', src:'阶段考试', tag:'exam',
+ stem:'转移性钙化常发生于',
+ options:['血栓','肾小管','心瓣膜','动脉硬化斑块'], answer:[1],
+ analysis:'转移性钙化因血钙升高（甲旁亢、维生素D过多、骨肿瘤）沉积于胃、肾（肾小管）、肺、正常血管等“排酸器官”。血栓、心瓣膜、动脉硬化斑块均属营养不良性钙化（沉积在坏死或异物处）。口诀：排酸器官自身碱化-氢氧化钙沉积。',
+ memo:'讲义·适应和损伤（病理性钙化）'},
+{id:'p3', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下不发生坏疽的脏器是',
+ options:['脑','阑尾','胆囊','子宫'], answer:[0],
+ analysis:'坏疽是大片组织坏死继发腐败菌感染，发生于与外界直接或间接相通的器官：阑尾、子宫、肺、肠、胆囊等。心、肾、脾、肝、胰、脑、脊髓等不发生坏疽。口诀：男子非常胆大（阑尾、子宫、肺、肠、胆囊）。',
+ memo:'讲义·适应和损伤（坏疽）'},
+{id:'p4', type:'A', src:'阶段考试', tag:'exam',
+ stem:'属于不稳定细胞的是',
+ options:['小肠黏膜被覆上皮细胞','肝细胞','纤维细胞','血管内皮细胞'], answer:[0],
+ analysis:'不稳定/持续分裂细胞=三皮+造血：皮肤表皮细胞、黏膜被覆上皮细胞（呼吸道/消化道/生殖道）、间皮细胞、淋巴造血细胞。肝细胞属腺体细胞为稳定细胞；纤维细胞、血管内皮细胞也是稳定细胞。',
+ memo:'讲义·损伤的修复（再生潜能）'},
+{id:'p5', type:'A', src:'阶段考试', tag:'exam',
+ stem:'肉芽组织中常见的细胞不包括',
+ options:['浆细胞','肌纤维母细胞','新生内皮细胞','Langhans 巨细胞'], answer:[3],
+ analysis:'肉芽组织成分=新生毛细血管+成纤维细胞（肌纤维母细胞）+炎细胞（以巨噬细胞为主，可有浆细胞等）。Langhans 巨细胞是肉芽肿（如结核结节）的特征细胞，不属于肉芽组织。经典干扰：肉芽组织 vs 肉芽肿。',
+ memo:'讲义·损伤的修复（肉芽组织）'},
+{id:'p6', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以出芽方式再生的血管是',
+ options:['小静脉','小动脉','微动脉','毛细血管'], answer:[3],
+ analysis:'血管再生以毛细血管出芽方式进行（内皮细胞增殖→实心条索→管腔→吻合），包括出芽式和套叠式血管生成。小动脉、小静脉、微动脉的再生依赖原有血管。',
+ memo:'讲义·炎症（血管生成）'},
+{id:'p7', type:'A', src:'阶段考试', tag:'exam',
+ stem:'肺褐色硬化常见于',
+ options:['特发性肺纤维化','肺肉质变','病毒性肺炎','慢性左心衰'], answer:[3],
+ analysis:'慢性左心衰→慢性肺淤血→肺泡腔内心衰细胞（含含铁血黄素的巨噬细胞）→肺褐色硬化。肺肉质变是大叶性肺炎的并发症（机化性肺炎）。口诀：慢性左心衰→心衰细胞→肺褐色硬化。',
+ memo:'讲义·局部血液循环障碍（肺淤血）'},
+{id:'p8', type:'A', src:'阶段考试', tag:'exam',
+ stem:'易发生贫血性梗死的脏器是',
+ options:['心、脾、脑','心、肾、肺','肾、脑、肠','脾、肺、肠'], answer:[0],
+ analysis:'贫血性/白色梗死发生于组织结构致密、侧支循环不充分的实质器官：心、肾、脾、脑。出血性/红色梗死好发于肺、肠（严重淤血+组织疏松）。口诀：心身疲劳（心、肾、脾、脑）。',
+ memo:'讲义·局部血液循环障碍（梗死）'},
+{id:'p9', type:'A', src:'阶段考试', tag:'exam',
+ stem:'炎症时经被动过程从血管内到血管外组织的细胞是',
+ options:['红细胞','淋巴细胞','嗜碱性粒细胞','嗜酸性粒细胞'], answer:[0],
+ analysis:'白细胞以阿米巴运动主动游出血管（主动过程），而红细胞是被动漏出（血管通透性增加时随液体漏出）。口诀：白细胞主动游出，红细胞被动漏出。',
+ memo:'讲义·炎症（白细胞游出）'},
+{id:'p10', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下属于肉芽肿的疾病是',
+ options:['猫抓病','淋病','阿米巴病','细菌性痢疾'], answer:[0],
+ analysis:'猫抓病（汉赛巴通体感染）为化脓性肉芽肿。淋病是化脓性炎、阿米巴病是变质性炎（液化性坏死）、细菌性痢疾是假膜性炎（黏膜的纤维素性炎）。',
+ memo:'讲义·炎症（肉芽肿）'},
+{id:'p11', type:'A', src:'阶段考试', tag:'exam',
+ stem:'病理表现为中性粒细胞浸润的感染性肉芽肿是',
+ options:['猫抓病','结核性淋巴结炎','急性阑尾炎','风湿性心内膜炎'], answer:[0],
+ analysis:'猫抓病肉芽肿以中性粒细胞浸润为主（化脓性肉芽肿）。结核性淋巴结炎肉芽肿以类上皮细胞+Langhans 巨细胞为主；急性阑尾炎是化脓性炎而非肉芽肿；风湿性心内膜炎为非感染性病变。',
+ memo:'讲义·炎症（化脓性肉芽肿）'},
+{id:'p12', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下病变中属于真性肿瘤的是',
+ options:['动脉瘤','迷离瘤','室壁瘤','绿色瘤'], answer:[3],
+ analysis:'绿色瘤即粒细胞肉瘤，是恶性肿瘤（真性肿瘤）。动脉瘤、室壁瘤不是肿瘤；迷离瘤是正常组织异位（迷路了），也不是肿瘤。口诀：黄色瘤不是肿瘤、绿色瘤是恶性肿瘤。',
+ memo:'讲义·肿瘤（命名）'},
+{id:'p13', type:'A', src:'阶段考试', tag:'exam',
+ stem:'诊断腺癌最重要的指标是',
+ options:['肿瘤发生于实体腺','癌细胞异型性明显','肿瘤细胞呈腺样排列','浸润性生长和淋巴转移'], answer:[2],
+ analysis:'腺癌诊断最关键的是肿瘤细胞呈腺样排列（形成腺管结构），这是组织结构异型性的体现。发生于实体腺不是必需（腺癌也可发生于非腺体组织）；异型性和浸润转移是所有恶性肿瘤的共性，非腺癌特异。',
+ memo:'讲义·肿瘤（腺癌）'},
+{id:'p14', type:'A', src:'阶段考试', tag:'exam',
+ stem:'属于常染色体显性遗传的肿瘤病变是',
+ options:['林奇综合征','着色性干皮病','纤维瘤病','先天性再生障碍性贫血'], answer:[0],
+ analysis:'林奇综合征（遗传性非息肉病性大肠癌，错配修复基因 MLH/MSH）为常染色体显性遗传。着色性干皮病（XP）、先天性再生障碍性贫血（Fanconi贫血）为常染色体隐性遗传；纤维瘤病非遗传性肿瘤综合征。口诀：圣母常常是神经病（肾母WT、APC、Lynch、视网膜母RB、神经纤维瘤NF）。',
+ memo:'讲义·肿瘤（遗传性肿瘤综合征）'},
+{id:'p15', type:'A', src:'阶段考试', tag:'exam',
+ stem:'男性，62岁。体检时发现左锁骨上淋巴结肿大，无压痛。淋巴结切除送检，病理诊断：淋巴结内可见鳞癌浸润。肿瘤原发部位最可能是',
+ options:['食管','胃','肝','肺'], answer:[0],
+ analysis:'食管癌、胃癌晚期易转移至左锁骨上淋巴结（Virchow 淋巴结），而肺癌易转移至右锁骨上淋巴结。本题淋巴结内为鳞癌：食管癌以鳞癌最多见，胃癌多为腺癌，故原发灶最可能是食管。口诀：食管胃癌左锁骨，肺癌右锁骨。',
+ memo:'讲义·消化道肿瘤（淋巴转移）'},
+{id:'p16', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下关于癌与肉瘤的区别，错误的是',
+ options:['癌实质与间质多分界清楚','癌细胞间多有网状纤维','癌细胞常表达角蛋白','癌来源于上皮组织'], answer:[1],
+ analysis:'癌与肉瘤的区别：网状纤维围绕癌巢、癌细胞间多无网状纤维；肉瘤细胞间多有网状纤维（B 错）。A 癌实质与间质多分界清楚（对）；C 癌细胞表达角蛋白 CK、上皮膜抗原 EMA（对）；D 癌来源于上皮组织（对）。',
+ memo:'讲义·肿瘤（癌与肉瘤）'},
+{id:'p17', type:'A', src:'阶段考试', tag:'exam',
+ stem:'可受到 HIV 感染、并成为其储备池的细胞是',
+ options:['CD4+ T 细胞','小胶质细胞','B 淋巴细胞','滤泡树突状细胞'], answer:[3],
+ analysis:'HIV 感染 CD4+T 细胞（主要靶细胞）、单核-巨噬细胞（储备池）、滤泡树突状细胞（储备池）、神经系统。CD4+T 细胞是主要感染对象而非储备池；B 淋巴细胞不被 HIV 感染；小胶质细胞属神经系统巨噬细胞。口诀：4 叔单身没有 B。',
+ memo:'讲义·免疫性疾病（AIDS）'},
+{id:'p18', type:'A', src:'阶段考试', tag:'exam',
+ stem:'不属于类风湿小结的成分是',
+ options:['纤维素样坏死物','浆细胞','类上皮细胞','多核巨细胞'], answer:[3],
+ analysis:'类风湿小结结构=中央大片纤维素（纤维蛋白）样坏死+周围栅栏状/放射状排列的上皮样（类上皮）细胞+外围肉芽组织（含浆细胞、淋巴细胞等）。类风湿小结无多核巨细胞。口诀：肉包皮蛋（纤维素样坏死+上皮样细胞+肉芽组织）。',
+ memo:'讲义·免疫性疾病（类风湿小结）'},
+{id:'p19', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下属于迟发型超敏反应的是',
+ options:['急性排斥反应细胞型','支气管哮喘','系统性红斑狼疮','类风湿关节炎'], answer:[0],
+ analysis:'Ⅳ型迟发型超敏反应（T 细胞介导）：慢性排斥反应、急性排斥反应细胞型、结核、血吸虫虫卵。支气管哮喘是Ⅰ型速发型；SLE、类风湿关节炎是Ⅲ型免疫复合物型。口诀：一速二毒三免血、四来迟。',
+ memo:'讲义·免疫性疾病（超敏反应类型）'},
+{id:'p20', type:'A', src:'阶段考试', tag:'exam',
+ stem:'引起动脉粥样硬化病灶中纤维增生的主要细胞是',
+ options:['泡沫细胞','内皮细胞','成纤维细胞','平滑肌细胞'], answer:[3],
+ analysis:'动脉粥样硬化中，血管中膜平滑肌细胞（SMC）进入内膜，产生胶原纤维等细胞外基质，使脂纹纤维化形成纤维帽（纤维增生主要靠平滑肌细胞）。泡沫细胞是吞噬脂类的巨噬细胞/SMC；成纤维细胞不是主要。真题 2014N50 答案即平滑肌细胞。',
+ memo:'讲义·动脉粥样硬化（纤维帽）'},
+{id:'p21', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下有关风湿病的描述，错误的是',
+ options:['Aschoff 小体具有诊断意义','风湿性关节炎为纤维素性炎','可引起缩窄性心包炎','风湿细胞为吞噬纤维素样坏死物的巨噬细胞'], answer:[1],
+ analysis:'风湿性关节炎关节腔渗出以浆液为主（浆液性炎），易被完全吸收、不留关节畸形，故 B“纤维素性炎”错误。A Aschoff 小体具有诊断意义（对）；C 渗出纤维素不能被溶解吸收可致缩窄性心包炎（对）；D 风湿细胞是吞噬纤维素样坏死物的巨噬细胞（对）。口诀：风湿舔过关节咬住心脏。',
+ memo:'讲义·风湿病（风湿性关节炎）'},
+{id:'p22', type:'A', src:'阶段考试', tag:'exam',
+ stem:'风湿性心肌炎的 Aschoff 小体最多见于',
+ options:['心内膜下结缔组织','心肌细胞内','心肌间质血管旁','心包脏层'], answer:[2],
+ analysis:'风湿性心肌炎为间质性心肌炎，Aschoff 小体常位于心肌间质小血管旁。口诀：Aschoff 小体最多见于风湿性心肌炎的心肌间质小血管旁（真题反复考）。',
+ memo:'讲义·风湿病（风湿性心肌炎）'},
+{id:'p23', type:'A', src:'阶段考试', tag:'exam',
+ stem:'男性，17岁。在体育课上打篮球时突然死亡。尸检提示患者室间隔呈不对称性增厚，光镜下心肌细胞核大、畸形、深染，心肌纤维明显走行紊乱。该患者最可能的死因是',
+ options:['肥厚型心肌病','限制型心肌病','病毒性心肌炎','风湿性心肌炎'], answer:[0],
+ analysis:'肥厚型心肌病是青年猝死最常见原因，常染色体显性遗传。特征：室间隔非对称肥厚（与左室游离壁之比＞1.3）、心室腔变小、心肌细胞肥大核大深染畸形、心肌纤维走行紊乱（漩涡状）。限制型以心内膜纤维化为主；病毒性/风湿性心肌炎以炎症浸润为主。',
+ memo:'讲义·心肌疾病（肥厚型心肌病）'},
+{id:'p24', type:'A', src:'阶段考试', tag:'exam',
+ stem:'大叶性肺炎的病理特点不包括',
+ options:['主要病因是肺炎链球菌感染','纤维蛋白渗出为主的炎症','支气管常受累','可合并肺脓肿及脓胸'], answer:[2],
+ analysis:'大叶性肺炎是肺泡的纤维素性炎，经肺泡间孔（Cohn孔）在肺段内蔓延，支气管不受累（这是与小叶性肺炎的关键区别）。A 肺炎链球菌为主（对）；B 纤维蛋白渗出为主（对）；D 可合并肺脓肿及脓胸（对，并发症）。',
+ memo:'讲义·肺炎（大叶性肺炎）'},
+{id:'p25', type:'A', src:'阶段考试', tag:'exam',
+ stem:'肺癌中恶性程度最高的是',
+ options:['腺癌','类癌','小细胞癌','大细胞癌'], answer:[2],
+ analysis:'小细胞癌：恶性度最高、分化最低、最早最易转移、对放化疗最敏感、预后最差。类癌恶性度最低。口诀：小细胞癌人小鬼大还贪财。',
+ memo:'讲义·呼吸系统肿瘤（小细胞癌）'},
+{id:'p26', type:'A', src:'阶段考试', tag:'exam',
+ stem:'呈肺炎样外观的肺癌组织学类型是',
+ options:['腺癌','细支气管肺泡细胞癌','小细胞癌','大细胞癌'], answer:[1],
+ analysis:'细支气管肺泡癌（原位腺癌）多为弥漫型，呈肺炎样外观，易与肺炎混淆。口诀：周边县城泡菜（细支气管肺泡癌→弥漫型→肺炎样外观）。',
+ memo:'讲义·呼吸系统肿瘤（细支气管肺泡癌）'},
+{id:'p27', type:'A', src:'阶段考试', tag:'exam',
+ stem:'最符合肺小细胞癌组织学特点的是',
+ options:['列兵样排列','形成乳头状结构','有角化珠','有假菊形团结构'], answer:[3],
+ analysis:'肺小细胞癌：癌细胞小、胞质少似裸核（燕麦细胞），可围绕小血管形成假菊形团结构，异位分泌 ADH、ACTH、5-HT 等。列兵样排列见于 EB 病毒肝炎肝窦内淋巴细胞；角化珠是高分化鳞癌特征；乳头状结构见于乳头状癌等。',
+ memo:'讲义·呼吸系统肿瘤（小细胞癌）'},
+{id:'p28', type:'A', src:'阶段考试', tag:'exam',
+ stem:'慢性萎缩性胃炎与胃腺癌关系最密切的病变是',
+ options:['完全型肠上皮化生','不完全型胃型肠上皮化生','不完全型结肠型肠上皮化生','假幽门腺化生'], answer:[2],
+ analysis:'不完全型结肠型（Ⅱb型）肠上皮化生与肠型胃癌关系最密切（大2B）。完全型/小肠型（Ⅰ型）含杯状细胞、吸收细胞、潘氏细胞，癌变风险相对低。口诀：Ⅱb 型→肠型胃癌（大2B）。',
+ memo:'讲义·慢性胃炎（肠上皮化生）'},
+{id:'p29', type:'A', src:'阶段考试', tag:'exam',
+ stem:'慢性肝炎时出现的毛玻璃样肝细胞，HBsAg 颗粒主要位于',
+ options:['内质网','线粒体','溶酶体','细胞核'], answer:[0],
+ analysis:'慢性乙肝的毛玻璃样肝细胞：胞质充满嗜酸性细颗粒、不透明似毛玻璃，免疫组化 HBsAg 阳性，电镜见滑面内质网增生。口诀：乙-毛（乙肝→毛玻璃样肝细胞，surface 内质网）。',
+ memo:'讲义·病毒性肝炎（毛玻璃样肝细胞）'},
+{id:'p30', type:'A', src:'阶段考试', tag:'exam',
+ stem:'假小叶是',
+ options:['肉眼见肝内大小不等的结节','再生的肝细胞所形成的结节','异型增生的肝细胞所形成的结节','增生的纤维组织包绕的肝细胞结节'], answer:[3],
+ analysis:'假小叶=广泛增生的胶原纤维将原肝小叶分割包绕成大小不等的肝细胞团，中央静脉常缺如、偏位或两个以上，是肝硬化的病理诊断标准。A 是肉眼所见结节；B、C 描述不完整。',
+ memo:'讲义·肝硬化（假小叶）'},
+{id:'p31', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下关于食管癌的描述，正确的是',
+ options:['亚硝胺与其发生无关','好发于食管上段','黏膜下癌属于病变中晚期','早期食管癌可有淋巴转移'], answer:[3],
+ analysis:'早期食管癌（原位癌、黏膜内癌、黏膜下癌）未侵犯肌层，可有局部淋巴结转移、但无远处转移，故 D 正确。A 亚硝胺（结构不对称者）与食管癌有关（错）；B 好发于胸中段（错）；C 黏膜下癌属于早期（错）。',
+ memo:'讲义·消化道肿瘤（食管癌）'},
+{id:'p32', type:'A', src:'阶段考试', tag:'exam',
+ stem:'不符合 Burkitt 淋巴瘤的是',
+ options:['B 细胞来源','与 EBV 感染有关','多累及颈部淋巴结','化学治疗效果好'], answer:[2],
+ analysis:'Burkitt 淋巴瘤：B 细胞来源、与 EBV 密切相关、c-MYC 基因 t(8;14) 转位、化疗效果好、Ki-67 极高（满天星现象）。多累及颌骨、回肠末端、腹腔器官，而非颈部淋巴结，故 C 不符合。口诀：母夜叉爸要死。',
+ memo:'讲义·肿瘤（Burkitt 淋巴瘤）'},
+{id:'p33', type:'A', src:'阶段考试', tag:'exam',
+ stem:'按预后的好坏，霍奇金淋巴瘤的排列顺序为',
+ options:['淋巴细胞减少型-混合细胞型-结节硬化型','富于淋巴细胞型-结节性淋巴细胞为主型-淋巴细胞减少型','结节硬化型-混合细胞型-富于淋巴细胞型','结节性淋巴细胞为主型-混合细胞型-淋巴细胞减少型'], answer:[3],
+ analysis:'霍奇金淋巴瘤按预后从好到坏：结节性淋巴细胞为主型（预后最好）→富于淋巴细胞型→结节硬化型→混合细胞型→淋巴细胞减少型（预后最差）。D 以结节性淋巴细胞为主型开头、淋巴细胞减少型结尾，顺序正确。',
+ memo:'讲义·肿瘤（霍奇金淋巴瘤预后）'},
+{id:'p34', type:'A', src:'阶段考试', tag:'exam',
+ stem:'急性弥漫增生性肾小球肾炎的主要病理变化是',
+ options:['内皮细胞增生','成纤维细胞增生','脏层上皮细胞增生','壁层上皮细胞增生'], answer:[0],
+ analysis:'急性弥漫增生性（毛细血管内增生性）肾小球肾炎主要病变为内皮细胞和系膜细胞增生（大红肾、蚤咬肾）。脏层上皮细胞增生不是主要；壁层上皮细胞增生形成新月体（见于急进性肾炎）。',
+ memo:'讲义·（肾小球肾炎）'},
+{id:'p35', type:'A', src:'阶段考试', tag:'exam',
+ stem:'新月体主要由增生的壁层上皮细胞和渗出的',
+ options:['单核细胞构成','中性粒细胞构成','淋巴细胞构成','浆细胞构成'], answer:[0],
+ analysis:'新月体=增生的壁层上皮细胞+渗出的单核巨噬细胞构成，是急进性肾小球肾炎的特征病变。中性粒细胞、淋巴细胞、浆细胞均不是新月体的主要成分。',
+ memo:'讲义·（新月体性肾小球肾炎）'},
+{id:'p36', type:'A', src:'阶段考试', tag:'exam',
+ stem:'系膜毛细血管性肾炎Ⅱ型的块状电子致密物主要沉积在',
+ options:['基膜致密层','系膜区','内皮下','上皮下'], answer:[0],
+ analysis:'系膜毛细血管性肾炎Ⅱ型（致密沉积病）：块状电子致密物主要沉积于基膜致密层（呈带状）。Ⅰ型沉积于内皮下和系膜区。口诀：致密沉积病→基膜致密层。',
+ memo:'讲义·（系膜毛细血管性肾炎）'},
+{id:'p37', type:'A', src:'阶段考试', tag:'exam',
+ stem:'慢性肾盂肾炎',
+ options:['血源性感染为主','间质化脓性炎','双肾弥漫受累','中性粒细胞浸润为主'], answer:[1],
+ analysis:'慢性肾盂肾炎本质是细菌引起的间质性化脓性炎，以上行感染为主、病变不对称（双侧肾脏受累程度不等），慢性期以淋巴细胞和浆细胞浸润为主。A 血源性感染为主（错，上行为主）；C 双肾弥漫受累（错）；D 中性粒细胞浸润为主（错，那是急性期）。',
+ memo:'讲义·（肾盂肾炎）'},
+{id:'p38', type:'A', src:'阶段考试', tag:'exam',
+ stem:'卵巢内胚窦瘤的病理特点不包括',
+ options:['属于良性肿瘤','属于生殖细胞肿瘤','常形成嗜酸性小体','常有甲胎蛋白阳性'], answer:[0],
+ analysis:'卵巢内胚窦瘤（卵黄囊瘤）是高度恶性生殖细胞肿瘤：AFP 阳性、可见 S-D 小体、嗜酸性小体、疏网状结构。A“属于良性肿瘤”错误。口诀：内胚窦瘤 AFP↑，高度恶性。',
+ memo:'讲义·生殖系统疾病（内胚窦瘤）'},
+{id:'p39', type:'A', src:'阶段考试', tag:'exam',
+ stem:'胎盘部位滋养细胞肿瘤区别于绒毛膜癌的病理特点不包括',
+ options:['由单一中间滋养叶细胞构成','常有绒毛结构','一般无明显出血、坏死','免疫组化 hCG 常为阴性'], answer:[1],
+ analysis:'胎盘部位滋养细胞肿瘤（PSTT）与绒毛膜癌均无绒毛（绒癌“三无”：无间质、无血管、无绒毛），故 B“常有绒毛结构”不是两者的区别点。PSTT 特点：单一中间滋养叶细胞（绒癌为合体+细胞滋养层两种）、一般无明显出血坏死、免疫组化 hCG 常阴性（hPL 阳性）。',
+ memo:'讲义·生殖系统疾病（滋养细胞疾病）'},
+{id:'p40', type:'A', src:'阶段考试', tag:'exam',
+ stem:'绒毛膜癌的病理变化不包括',
+ options:['滋养层细胞异常增生','组织坏死、大片出血','可见胎盘绒毛','hCG 含量高于正常妊娠'], answer:[2],
+ analysis:'绒毛膜癌“三无产品”：无间质、无血管、无绒毛。滋养层细胞异型增生（A 对）、组织坏死大片出血（B 对）、hCG 高于正常妊娠（D 对）。可见胎盘绒毛是葡萄胎/侵袭性葡萄胎的特征，绒癌没有（C 错）。',
+ memo:'讲义·生殖系统疾病（绒毛膜癌）'},
+{id:'p41', type:'A', src:'阶段考试', tag:'exam',
+ stem:'乳腺浸润性小叶癌的主要病理学特征是',
+ options:['癌细胞呈巢状分布','癌细胞呈单排分布','间质大量淋巴细胞浸润','间质有淀粉样物质沉积'], answer:[1],
+ analysis:'乳腺浸润性小叶癌：癌细胞大小一致、核分裂象少见，呈单行串珠状/列兵样/细条索状排列（单排分布），或环形排列在正常导管周围（牛眼样/靶环样）。口诀：小孩站一排、围成圈。',
+ memo:'讲义·乳腺疾病（浸润性小叶癌）'},
+{id:'p42', type:'A', src:'阶段考试', tag:'exam',
+ stem:'下列有关甲状腺乳头状癌的描述，错误的是',
+ options:['部分病例肿瘤呈囊状','癌细胞核染色质增多','局部淋巴结转移较早','检测 BRAF 突变可预测预后'], answer:[1],
+ analysis:'甲状腺乳头状癌特征：毛玻璃样核（核染色质少，不是增多！）、核沟、核重叠、核内假包涵体、砂粒体，故 B 错误。A 部分病例肿瘤呈囊状（对）；C 局部淋巴结转移较早但预后最好（对）；D BRAF 突变可预测预后（对）。',
+ memo:'讲义·内分泌系统疾病（甲状腺乳头状癌）'},
+{id:'p43', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下哪种甲状腺肿瘤是由 APUD 细胞发生的',
+ options:['乳头状癌','滤泡癌','髓样癌','未分化癌'], answer:[2],
+ analysis:'甲状腺髓样癌来源于滤泡旁/C 细胞（APUD 细胞/神经内分泌细胞），分泌降钙素致低钙血症，间质淀粉样变性，免疫组化 TTF、CT、Syn(+) 而 TG(-)。口诀：水一点（髓样癌→淀粉样变）。',
+ memo:'讲义·内分泌系统疾病（甲状腺髓样癌）'},
+{id:'p44', type:'A', src:'阶段考试', tag:'exam',
+ stem:'结节性甲状腺肿的病理特点是',
+ options:['滤泡上皮呈高柱状增生','滤泡上皮增生、复旧不一致','结节多发，包膜完整','周围甲状腺有压迫现象'], answer:[1],
+ analysis:'结节性甲状腺肿：甲状腺不对称结节状肿大、结节大小不等、常无完整包膜、切面囊性变/出血/坏死/钙化，部分滤泡上皮增生、部分复旧或萎缩不一致（B 对）。A 高柱状增生是 Graves 病；C 包膜完整是腺瘤特点（结甲包膜不完整）；D 受挤压是腺瘤对邻近组织的影响。',
+ memo:'讲义·内分泌系统疾病（结节性甲状腺肿）'},
+{id:'p45', type:'A', src:'阶段考试', tag:'exam',
+ stem:'流脑的病变主要累及',
+ options:['神经元','神经胶质细胞','硬脑膜','软脑膜'], answer:[3],
+ analysis:'流行性脑脊髓膜炎（流脑）是软脑膜、软脊膜的化脓性炎，蛛网膜下腔大量脓性渗出物（中性粒细胞为主）。乙脑累及脑实质神经元（变质性炎）。口诀：流脑流脓（软脑膜化脓）。',
+ memo:'讲义·其它传染病（流脑）'},
+{id:'p46', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下由原发性肺结核引起的是',
+ options:['干酪性肺炎','局灶性肺结核','空洞性肺结核','急性粟粒性肺结核'], answer:[3],
+ analysis:'原发性肺结核主要经淋巴道或血道播散，血道播散可引起急性粟粒性肺结核（双肺弥漫粟粒影，三均匀）。干酪性肺炎、局灶性肺结核、空洞性肺结核均属继发性肺结核类型。口诀：原发性肺结核绝大部分愈合、却可致糟糕的粟粒性结核。',
+ memo:'讲义·结核（肺结核类型）'},
+{id:'p47', type:'A', src:'阶段考试', tag:'exam',
+ stem:'男性，31岁。1年来低热、乏力、盗汗，并有咳嗽。X线见两肺上叶多个大小不等的厚壁空洞，结核菌素试验阳性。以下不符合该患者疾病描述的是',
+ options:['病变上重下轻','属于开放性肺结核','空洞壁外层由干酪样坏死物构成','病变多沿支气管在肺内进行播散'], answer:[2],
+ analysis:'慢性纤维空洞型肺结核（开放性肺结核，传染性强）：好发于上叶，洞壁分三层——内层干酪样坏死物+大量结核杆菌、中层肉芽组织、外层纤维结缔组织，故 C“外层由干酪样坏死物构成”错误。A 病变上重下轻（对）；B 开放性肺结核（对）；D 沿支气管播散（对）。',
+ memo:'讲义·结核（慢性纤维空洞型肺结核）'},
+{id:'p48', type:'A', src:'阶段考试', tag:'exam',
+ stem:'淋巴结结核病最常见的部位是',
+ options:['颈部','支气管','肠系膜','腹股沟'], answer:[0],
+ analysis:'肺外结核中，淋巴结结核以颈部淋巴结最常见。肠结核好发回盲部、结核性腹膜炎揉面感、肾结核肾自截、腰椎结核最常见。',
+ memo:'讲义·结核（肺外结核）'},
+{id:'p49', type:'A', src:'阶段考试', tag:'exam',
+ stem:'伤寒的蜡样变性是指膈肌、腹直肌等发生的',
+ options:['凝固性坏死','液化性坏死','干酪样坏死','脂肪坏死'], answer:[0],
+ analysis:'伤寒的蜡样变性：横纹肌（膈肌、腹直肌、股内收肌等）发生凝固性坏死，称蜡样变性。口诀：蜡烛-凝固（蜡样变性=凝固性坏死）。',
+ memo:'讲义·其它传染病（伤寒）'},
+{id:'p50', type:'A', src:'阶段考试', tag:'exam',
+ stem:'血吸虫病引起机体严重损害的是',
+ options:['虫卵','尾蚴','童虫','成虫'], answer:[0],
+ analysis:'血吸虫病中虫卵引起的损害最主要最严重：虫卵沉着于直肠乙状结肠、肝，形成急性虫卵结节（嗜酸性脓肿）和慢性虫卵结节（假结核结节），属Ⅳ型变态反应。童虫致血管炎（肺损害明显）、尾蚴致皮炎，成虫危害相对小。',
+ memo:'讲义·其它传染病（血吸虫病）'},
+{id:'p51', type:'A', src:'阶段考试', tag:'exam',
+ stem:'以下关于梅毒的描述，正确的是',
+ options:['均为性传播','血管炎和树胶肿是基本病变','梅毒肉芽肿内可见大量类上皮细胞','病变常累及主动脉，不累及骨骼'], answer:[1],
+ analysis:'梅毒基本病变=闭塞性动脉内膜炎+小血管周围炎+肉芽肿（树胶肿/梅毒瘤），故 B 正确。A 性传播是主要但非唯一途径（错）；C 梅毒肉芽肿以浆细胞恒定出现为主，类上皮细胞和 Langhans 巨细胞少见（错）；D 三期梅毒可累及骨骼（马鞍鼻）（错）。口诀：周围塞车肿么办。',
+ memo:'讲义·其它传染病（梅毒）'},
+];
+
+/* ================= 状态与逻辑 ================= */
+const KEY=['A','B','C','D','E','F'];
+let currentMode='all';
+let qlist=[], qidx=0, answers=[], selected=[], graded=false;
+
+/* localStorage 安全封装：file:// 打开、隐私模式等环境下 localStorage 可能不可用，
+   自动降级为内存存储，保证任何环境都能正常刷题（仅记录不持久化） */
+const safeStorage=(function(){
+  try{
+    var k='__dsh_st_test__';
+    window.localStorage.setItem(k,'1');
+    window.localStorage.removeItem(k);
+    return window.localStorage;
+  }catch(e){
+    var mem={};
+    return {
+      getItem:function(key){ return (key in mem)?mem[key]:null; },
+      setItem:function(key,val){ mem[key]=String(val); },
+      removeItem:function(key){ delete mem[key]; }
+    };
+  }
+})();
+
+const store={
+  get(){ try{return JSON.parse(safeStorage.getItem('bl_exam_v1')||'{}')}catch(e){return{}} },
+  set(d){ try{ safeStorage.setItem('bl_exam_v1',JSON.stringify(d)) }catch(e){} },
+  wrong(){ const d=this.get(); return d.wrong||[] },
+  addWrong(id){ const d=this.get(); if(!d.wrong) d.wrong=[]; if(!d.wrong.includes(id)) d.wrong.push(id); this.set(d) },
+  delWrong(id){ const d=this.get(); if(d.wrong) d.wrong=d.wrong.filter(x=>x!==id); this.set(d) },
+  rec(id,ok){ const d=this.get(); if(!d.rec) d.rec={}; d.rec[id]=ok; this.set(d) },
+};
+
+function $(id){ return document.getElementById(id) }
+
+function show(v){ ['viewHome','viewQuiz','viewResult'].forEach(x=>$(x).style.display=(x===v?'block':'none')) }
+
+function showHome(){
+  const d=store.get(); const rec=d.rec||{};
+  $('totalCnt').textContent=QUESTIONS.length;
+  $('examCnt').textContent=QUESTIONS.filter(q=>q.tag==='exam').length;
+  const done=Object.keys(rec).length;
+  const right=Object.values(rec).filter(Boolean).length;
+  $('sDone').textContent=done;
+  $('sRate').textContent=done?Math.round(right/done*100)+'%':'--';
+  $('sWrong').textContent=store.wrong().length;
+  $('hdBar').innerHTML='';
+  show('viewHome');
+}
+
+function startMode(m){
+  currentMode=m;
+  const wrongSet=new Set(store.wrong());
+  let list=[];
+  if(m==='all') list=QUESTIONS.slice();
+  else if(m==='wrong') list=QUESTIONS.filter(q=>wrongSet.has(q.id));
+  if(!list.length){ alert(m==='wrong'?'暂无错题，先去刷题吧！':'该模式暂无题目'); return; }
+  qlist=list; qidx=0; answers=[];
+  $('hdBar').innerHTML='';
+  show('viewQuiz');
+  renderQ();
+}
+
+function quitQuiz(){ showHome() }
+
+function renderQ(){
+  const q=qlist[qidx];
+  graded=false; selected=[];
+  $('qPos').textContent=(qidx+1)+'/'+qlist.length;
+  $('pBar').style.width=Math.round(qidx/qlist.length*100)+'%';
+  $('feedback').className='feedback';
+  $('feedback').innerHTML='';
+  $('nextRow').style.display='none';
+  $('qMeta').innerHTML=
+    '<span class="badge '+(q.tag==='exam'?'zhen':'lian')+'">'+(q.tag==='exam'?'📋 '+q.src:'✍️ '+q.src)+'</span>'+
+    '<span class="badge type">'+(q.type==='A'?'单选':'')+(q.type==='X'?'多选':'')+(q.type==='B'?'配伍':'')+'</span>';
+  $('qStem').textContent=q.stem;
+  const body=$('qBody'); body.innerHTML='';
+  const optBox=document.createElement('div'); optBox.className='opts';
+  q.options.forEach((o,i)=>{
+    const d=document.createElement('div'); d.className='opt'; d.dataset.oi=i;
+    d.innerHTML='<span class="key">'+KEY[i]+'</span><span>'+o+'</span>';
+    if(q.type==='A'){
+      d.onclick=()=>{ if(graded)return; selected=[i]; grade(); };
+    } else {
+      d.onclick=()=>{ if(graded)return; d.classList.toggle('sel');
+        const j=selected.indexOf(i); j>=0?selected.splice(j,1):selected.push(i); };
+    }
+    optBox.appendChild(d);
+  });
+  body.appendChild(optBox);
+  $('submitRow').style.display=(q.type==='X')?'block':'none';
+  if(q.type==='X') $('submitBtn').textContent='确认答案';
+  $('qStem').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function submitMulti(){
+  const q=qlist[qidx];
+  if(q.type==='X'){
+    if(!selected.length){ alert('请至少选择一个选项'); return; }
+    grade();
+  }
+}
+
+function grade(){
+  const q=qlist[qidx]; graded=true;
+  let ok;
+  if(q.type==='A'||q.type==='X'){
+    const correct=q.answer.slice().sort().join(',');
+    ok=selected.slice().sort().join(',')===correct;
+  } else {
+    ok=true;
+    q.questions.forEach((sq,si)=>{
+      const sel=[...document.querySelectorAll('#subOpts'+si+' .opt.sel')].map(el=>+el.dataset.oi);
+      if(sel.length!==1||sel[0]!==sq.answer) ok=false;
+    });
+  }
+  // 上色
+  if(q.type==='A'||q.type==='X'){
+    document.querySelectorAll('#qBody .opt').forEach(el=>{
+      const i=+el.dataset.oi; el.classList.add('disabled');
+      if(q.answer.includes(i)) el.classList.add('ok');
+      else if(selected.includes(i)) el.classList.add('bad');
+      else el.classList.add('dim');
+    });
+  }
+  // 反馈
+  const fb=$('feedback');
+  fb.className='feedback '+(ok?'ok':'err')+' show';
+  let ansTxt=q.answer.map(i=>KEY[i]).join('');
+  let anaTxt=q.analysis;
+  fb.innerHTML='<div class="head">'+(ok?'✅ 回答正确':'❌ 回答错误')+'　正确答案：'+ansTxt+'</div>'+
+    '<div class="analysis">📖 '+anaTxt+'</div>'+
+    '<div class="src">出处：'+q.memo+'</div>';
+  $('nextRow').style.display='block';
+  $('submitRow').style.display='none';
+  $('nextBtn').textContent=(qidx===qlist.length-1)?'查看结果 →':'下一题 →';
+  // 记录
+  store.rec(q.id,ok);
+  if(ok) store.delWrong(q.id); else store.addWrong(q.id);
+  answers.push(ok);
+  $('feedback').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function nextQ(){
+  if(qidx<qlist.length-1){ qidx++; renderQ(); }
+  else showResult();
+}
+
+function showResult(){
+  const right=answers.filter(Boolean).length;
+  const total=qlist.length;
+  const pct=Math.round(right/total*100);
+  $('rTotal').textContent=total; $('rRight').textContent=right; $('rWrong').textContent=total-right;
+  $('rScore').textContent=pct+'%';
+  $('rVerdict').textContent= pct===100?'🏆 满分！太强了！':pct>=80?'🎉 优秀，继续保持！':pct>=60?'👍 及格，仍需巩固':pct>=40?'📖 别灰心，错题多刷几遍':'💪 建议回到讲义复习核心精讲';
+  const dl=$('rDetail'); dl.innerHTML='<div style="font-weight:700;margin:6px 0 4px;font-size:14px">答题明细：</div>';
+  qlist.forEach((q,i)=>{
+    const ok=answers[i];
+    const div=document.createElement('div'); div.className='detail-item';
+    div.innerHTML='<span class="tag '+(ok?'ok':'err')+'">'+(ok?'✓':'✗')+'</span>'+
+      '<span>'+q.src+' · '+q.stem.slice(0,40)+(q.stem.length>40?'…':'')+'</span>';
+    dl.appendChild(div);
+  });
+  show('viewResult');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetAll(){
+  if(!confirm('确定清空所有做题记录和错题本吗？')) return;
+  safeStorage.removeItem('bl_exam_v1');
+  showHome();
+}
+
+showHome();
+</script>
+</body>
+</html>
